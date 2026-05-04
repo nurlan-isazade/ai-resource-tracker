@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#EEEFE7" />
+<meta name="color-scheme" content="light only" />
+<meta name="supported-color-schemes" content="light" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="AI Stash" />
+<title>AI Stash — things to explore</title>
+
+<link rel="manifest" href='data:application/manifest+json,{"name":"AI Stash","short_name":"AI Stash","start_url":".","display":"standalone","background_color":"%23EEEFE7","theme_color":"%23EEEFE7","icons":[{"src":"data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 192 192%22><rect width=%22192%22 height=%22192%22 rx=%2232%22 fill=%22%23F9BD2B%22/><text x=%2296%22 y=%22132%22 font-size=%22110%22 text-anchor=%22middle%22 fill=%22%23151515%22 font-family=%22Georgia,serif%22 font-weight=%22900%22 font-style=%22italic%22>AI</text></svg>","sizes":"192x192","type":"image/svg+xml"},{"src":"data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22><rect width=%22512%22 height=%22512%22 rx=%2280%22 fill=%22%23F9BD2B%22/><text x=%22256%22 y=%22350%22 font-size=%22290%22 text-anchor=%22middle%22 fill=%22%23151515%22 font-family=%22Georgia,serif%22 font-weight=%22900%22 font-style=%22italic%22>AI</text></svg>","sizes":"512x512","type":"image/svg+xml"}]}' />
+
+<link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="32" fill="%23F9BD2B"/><text x="90" y="125" font-size="100" text-anchor="middle" fill="%23151515" font-family="Georgia,serif" font-weight="900" font-style="italic">AI</text></svg>' />
+
+<style>
+  :root {
+    color-scheme: light only;
+    --bg: #EEEFE7;
+    --paper: #FFFFFF;
+    --ink: #151515;
+    --ink-soft: #4A4A48;
+    --ink-mute: #8B8B85;
+    --accent: #F9BD2B;
+    --accent-2: #E5533D;
+    --accent-3: #1D4AFF;
+    --accent-4: #29C283;
+    --line: #151515;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background-color: #EEEFE7 !important; color: #151515 !important; }
+  @media (prefers-color-scheme: dark) {
+    html, body { background-color: #EEEFE7 !important; color: #151515 !important; }
+  }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(21,21,21,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+  .serif { font-family: 'Georgia', 'Times New Roman', serif; }
+  .mono  { font-family: 'SF Mono', 'Monaco', 'Courier New', monospace; }
+
+  .wrap { max-width: 680px; margin: 0 auto; padding: 24px 18px 100px; }
+
+  /* Header */
+  header { margin-bottom: 22px; }
+  .eyebrow {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; background: var(--ink); color: var(--accent);
+    padding: 4px 9px; border-radius: 4px; margin-bottom: 12px;
+  }
+  h1.title {
+    font-family: 'Georgia', serif; font-style: italic; font-weight: 900;
+    font-size: clamp(40px, 9vw, 56px); line-height: 0.95; margin: 0 0 10px;
+    letter-spacing: -0.02em; color: #151515;
+  }
+  h1 .swatch {
+    background: var(--accent); padding: 0 8px; border-radius: 6px;
+    box-shadow: 3px 3px 0 var(--ink); display: inline-block; transform: rotate(-1deg);
+    color: #151515;
+  }
+  .sub { font-size: 15px; color: #4A4A48; margin: 0; max-width: 36ch; }
+
+  /* Stats */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 22px 0 20px;
+  }
+  .stat-card {
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 10px;
+    padding: 10px 10px 8px; box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .stat-card .num {
+    font-family: 'Georgia', serif; font-weight: 900; font-size: 26px; line-height: 1;
+    display: block;
+  }
+  .stat-card .lbl {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-mute); margin-top: 4px; display: block;
+  }
+  .stat-card.exploring .num { color: var(--accent-2); }
+  .stat-card.done .num { color: var(--accent-4); }
+  .stat-card.queued { background: var(--accent); }
+
+  /* Controls */
+  .controls { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search { position: relative; flex: 1; }
+  .search svg {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--ink-mute);
+  }
+  .search input {
+    width: 100%; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px;
+    padding: 11px 12px 11px 36px; font-size: 14px; font-family: inherit; color: var(--ink);
+    -webkit-appearance: none; box-shadow: 2px 2px 0 var(--ink);
+  }
+  .search input::placeholder { color: var(--ink-mute); }
+  .search input:focus { outline: none; }
+
+  button { font-family: inherit; cursor: pointer; border: none; }
+  .btn {
+    background: var(--ink); color: var(--paper); padding: 11px 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+    border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--accent-2);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--accent-2); }
+  .btn-ghost {
+    background: var(--paper); color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* Filters */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px;
+    padding: 8px 10px; background: var(--paper); border: 2px solid var(--ink);
+    border-radius: 10px; box-shadow: 2px 2px 0 var(--ink);
+  }
+  .chip {
+    background: transparent; color: var(--ink-soft); padding: 5px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; border: 1.5px solid transparent;
+  }
+  .chip:hover { background: rgba(21,21,21,0.05); }
+  .chip.active { background: var(--ink); color: var(--paper); }
+
+  .empty {
+    text-align: center; padding: 50px 20px; color: var(--ink-mute); font-size: 14px;
+    background: var(--paper); border: 2px dashed var(--ink); border-radius: 14px;
+  }
+  .empty .big { font-family: Georgia, serif; font-style: italic; font-size: 22px; color: var(--ink); display: block; margin-bottom: 6px; font-weight: 700; }
+
+  /* List */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .item {
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 12px;
+    padding: 14px; display: flex; align-items: flex-start; gap: 12px;
+    box-shadow: 3px 3px 0 var(--ink); transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .item:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .item.done { background: #F4F4EE; }
+  .item.archived { opacity: 0.55; }
+
+  .check {
+    margin-top: 2px; flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--ink); background: var(--paper); display: inline-flex;
+    align-items: center; justify-content: center; padding: 0; cursor: pointer;
+    box-shadow: 1.5px 1.5px 0 var(--ink);
+  }
+  .check:active { transform: translate(1.5px, 1.5px); box-shadow: 0 0 0; }
+  .check.exploring { background: var(--accent); }
+  .check.exploring::after { content: '→'; font-weight: 900; font-size: 14px; color: var(--ink); }
+  .check.done { background: var(--accent-4); }
+  .check.done::after { content: ''; width: 9px; height: 5px; border-left: 2.5px solid var(--paper); border-bottom: 2.5px solid var(--paper); transform: rotate(-45deg) translate(1px, -1px); }
+  .check.archived { background: var(--ink); }
+  .check.archived::after { content: '×'; color: var(--paper); font-size: 16px; font-weight: 700; line-height: 1; }
+
+  .item-body { flex: 1; min-width: 0; }
+  .item-title {
+    font-family: 'Georgia', serif; font-weight: 700; font-size: 17px; line-height: 1.25;
+    color: var(--ink); text-decoration: none; word-break: break-word;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .item-title:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .item.done .item-title { text-decoration: line-through; color: var(--ink-mute); }
+  .item-url {
+    font-family: 'SF Mono', monospace; font-size: 11px; color: var(--ink-mute); margin-top: 4px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .item-notes { font-size: 14px; color: var(--ink-soft); margin-top: 8px; line-height: 1.5; white-space: pre-wrap; }
+  .item-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .pill.cat { background: #F4F4EE; }
+  .pill.pri-high { background: var(--accent-2); color: var(--paper); }
+  .pill.pri-med  { background: var(--accent); }
+  .pill.pri-low  { background: var(--accent-3); color: var(--paper); }
+  .tag {
+    font-family: 'SF Mono', monospace; font-size: 11px; color: var(--ink-soft);
+    background: rgba(29,74,255,0.08); padding: 2px 6px; border-radius: 4px;
+  }
+
+  .item-actions { display: flex; flex-direction: column; gap: 4px; }
+  .icon-btn {
+    background: transparent; padding: 6px; border-radius: 6px; color: var(--ink-mute);
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid transparent;
+  }
+  .icon-btn:hover { color: var(--ink); border-color: var(--ink); background: var(--paper); }
+  .icon-btn.danger:hover { color: var(--accent-2); border-color: var(--accent-2); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(21, 21, 21, 0.5);
+    display: flex; align-items: flex-end; justify-content: center; z-index: 50;
+    padding: 0;
+  }
+  .modal {
+    background: var(--bg); border-radius: 18px 18px 0 0; width: 100%; max-width: 500px;
+    max-height: 92vh; overflow-y: auto; border: 2px solid var(--ink); border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (min-width: 640px) {
+    .modal-bg { align-items: center; padding: 16px; }
+    .modal { border-radius: 14px; border-bottom: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px; border-bottom: 2px solid var(--ink);
+  }
+  .modal-head h2 { margin: 0; font-family: Georgia, serif; font-style: italic; font-weight: 900; font-size: 22px; }
+  .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-soft); margin-bottom: 5px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%; background: var(--paper); border: 2px solid var(--ink); border-radius: 8px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit; color: var(--ink);
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { outline: none; box-shadow: 2px 2px 0 var(--ink); }
+  .field textarea { resize: none; min-height: 60px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-foot { display: flex; gap: 8px; padding: 16px 18px; border-top: 2px solid var(--ink); }
+  .modal-foot button { flex: 1; padding: 12px; justify-content: center; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--accent); border: 2px solid var(--ink);
+    padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    z-index: 100; box-shadow: 3px 3px 0 var(--accent-2);
+  }
+
+  .install-banner {
+    margin-bottom: 18px; padding: 12px 14px; background: var(--accent);
+    border: 2px solid var(--ink); border-radius: 10px; font-size: 13px; color: var(--ink);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    box-shadow: 3px 3px 0 var(--ink); font-weight: 600;
+  }
+  .install-banner button {
+    background: var(--ink); color: var(--paper); padding: 6px 12px; border-radius: 6px;
+    font-size: 12px; font-weight: 700;
+  }
+  .install-banner .dismiss { background: transparent; color: var(--ink); padding: 4px 6px; }
+
+  /* Footer scribble */
+  .footer-mark {
+    text-align: center; margin-top: 36px; font-family: Georgia, serif; font-style: italic;
+    color: var(--ink-mute); font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">★ A persistent stash</span>
+    <h1 class="title">Stuff to <span class="swatch">explore</span><br/>when you have time.</h1>
+    <p class="sub">Throw links here. Forget about them. Come back later. They'll still be here.</p>
+  </header>
+
+  <div id="install-banner" style="display:none;" class="install-banner">
+    <span><strong>Pro tip:</strong> install to your home screen ↗</span>
+    <div>
+      <button id="install-btn">Install</button>
+      <button class="dismiss" id="install-dismiss">✕</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><span class="num" id="stat-total">0</span><span class="lbl">Total</span></div>
+    <div class="stat-card queued"><span class="num" id="stat-queued">0</span><span class="lbl">Queued</span></div>
+    <div class="stat-card exploring"><span class="num" id="stat-exploring">0</span><span class="lbl">Exploring</span></div>
+    <div class="stat-card done"><span class="num" id="stat-done">0</span><span class="lbl">Done</span></div>
+  </div>
+
+  <div class="controls">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search the stash..." autocomplete="off" />
+    </div>
+    <button class="btn" id="add-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>
+      Add
+    </button>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div id="content"></div>
+
+  <div class="footer-mark">— end of the stash —</div>
+</div>
+
+<div id="modal-bg" class="modal-bg" style="display:none;">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">Add to stash</h2>
+      <button class="icon-btn" id="modal-close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>URL ★</label>
+        <input id="f-url" type="url" placeholder="https://..." inputmode="url" autocapitalize="none" />
+      </div>
+      <div class="field">
+        <label>Title (optional)</label>
+        <input id="f-title" type="text" placeholder="Auto-filled from URL" />
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <textarea id="f-notes" rows="2" placeholder="Why is this interesting?"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Type</label>
+          <select id="f-cat">
+            <option>Paper</option><option>Tool</option><option>Tutorial</option><option>Code</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <select id="f-pri">
+            <option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="queued">Queued</option><option value="exploring">Exploring</option><option value="done">Done</option><option value="archived">Archived</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tags</label>
+        <input id="f-tags" type="text" placeholder="rag, agents, fine-tuning" autocapitalize="none" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn" id="modal-save">Save it</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" style="display:none;"></div>
+
+<script>
+// ---- IndexedDB ----
+const DB_NAME = 'ai-resources-db';
+const STORE = 'resources';
+let dbPromise;
+
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+async function dbGetAll() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbPut(item) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function dbDelete(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// ---- State ----
+const STATUS = {
+  queued:    { label: 'Queued' },
+  exploring: { label: 'Exploring' },
+  done:      { label: 'Done' },
+  archived:  { label: 'Archived' },
+};
+const PRIORITY_ORDER = { high: 0, med: 1, low: 2 };
+const PRIORITY_LABEL = { high: 'P1 · High', med: 'P2 · Med', low: 'P3 · Low' };
+
+let resources = [];
+let editingId = null;
+let filterStatus = 'all';
+let searchQuery = '';
+
+const $ = id => document.getElementById(id);
+const escapeHtml = s => (s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function renderFilters() {
+  const opts = [['all', 'All'], ...Object.entries(STATUS).map(([k, v]) => [k, v.label])];
+  $('filters').innerHTML = opts.map(([k, label]) =>
+    `<button class="chip ${filterStatus === k ? 'active' : ''}" data-status="${k}">${label}</button>`
+  ).join('');
+  document.querySelectorAll('.chip').forEach(b => {
+    b.onclick = () => { filterStatus = b.dataset.status; render(); };
+  });
+}
+
+function renderStats() {
+  $('stat-total').textContent = resources.length;
+  $('stat-queued').textContent = resources.filter(r => r.status === 'queued').length;
+  $('stat-exploring').textContent = resources.filter(r => r.status === 'exploring').length;
+  $('stat-done').textContent = resources.filter(r => r.status === 'done').length;
+}
+
+function getFiltered() {
+  return resources.filter(r => {
+    if (filterStatus !== 'all' && r.status !== filterStatus) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      return (r.title || '').toLowerCase().includes(q)
+          || (r.url || '').toLowerCase().includes(q)
+          || (r.notes || '').toLowerCase().includes(q)
+          || (r.tags || []).some(t => t.toLowerCase().includes(q));
+    }
+    return true;
+  }).sort((a, b) => {
+    if (a.priority !== b.priority) return PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
+    return b.createdAt - a.createdAt;
+  });
+}
+
+function renderList() {
+  const filtered = getFiltered();
+  const c = $('content');
+  if (filtered.length === 0) {
+    c.innerHTML = `<div class="empty">
+      <span class="big">${resources.length === 0 ? 'Empty stash.' : 'Nothing matches.'}</span>
+      ${resources.length === 0 ? 'Tap <strong>Add</strong> to throw something in.' : 'Try a different filter.'}
+    </div>`;
+    return;
+  }
+  c.innerHTML = `<div class="list">` + filtered.map(r => `
+    <div class="item ${r.status}" data-id="${r.id}">
+      <button class="check ${r.status}" data-action="cycle" title="${STATUS[r.status].label}"></button>
+      <div class="item-body">
+        <a class="item-title" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">
+          ${escapeHtml(r.title)}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="opacity:0.5;flex-shrink:0;"><path d="M15 3h6v6M10 14 21 3M21 14v7H3V3h7"/></svg>
+        </a>
+        <div class="item-url">${escapeHtml(r.url)}</div>
+        ${r.notes ? `<div class="item-notes">${escapeHtml(r.notes)}</div>` : ''}
+        <div class="item-meta">
+          <span class="pill cat">${escapeHtml(r.category)}</span>
+          <span class="pill pri-${r.priority}">${PRIORITY_LABEL[r.priority]}</span>
+          ${(r.tags || []).map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" data-action="edit" title="Edit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z"/></svg>
+        </button>
+        <button class="icon-btn danger" data-action="delete" title="Delete">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </div>
+    </div>
+  `).join('') + `</div>`;
+
+  c.querySelectorAll('.item').forEach(el => {
+    const id = el.dataset.id;
+    el.querySelectorAll('[data-action]').forEach(b => {
+      b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const action = b.dataset.action;
+        const r = resources.find(x => x.id === id);
+        if (!r) return;
+        if (action === 'cycle') cycleStatus(r);
+        else if (action === 'edit') startEdit(r);
+        else if (action === 'delete') removeResource(r.id);
+      };
+    });
+  });
+}
+
+function render() { renderFilters(); renderStats(); renderList(); }
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = 'none', 2500);
+}
+
+async function cycleStatus(r) {
+  const order = ['queued', 'exploring', 'done', 'archived'];
+  const next = order[(order.indexOf(r.status) + 1) % order.length];
+  r.status = next;
+  r.updatedAt = Date.now();
+  try { await dbPut(r); render(); } catch (e) { showToast('Save failed'); }
+}
+
+async function removeResource(id) {
+  try {
+    await dbDelete(id);
+    resources = resources.filter(r => r.id !== id);
+    render();
+  } catch (e) { showToast('Delete failed'); }
+}
+
+function openModal(forEdit) {
+  $('modal-title').textContent = forEdit ? 'Edit entry' : 'Add to stash';
+  $('modal-save').textContent = forEdit ? 'Update' : 'Save it';
+  $('modal-bg').style.display = 'flex';
+  setTimeout(() => $('f-url').focus(), 50);
+}
+function closeModal() {
+  $('modal-bg').style.display = 'none';
+  editingId = null;
+  $('f-url').value = ''; $('f-title').value = ''; $('f-notes').value = '';
+  $('f-cat').value = 'Paper'; $('f-pri').value = 'med'; $('f-status').value = 'queued'; $('f-tags').value = '';
+}
+
+function startEdit(r) {
+  editingId = r.id;
+  $('f-url').value = r.url;
+  $('f-title').value = r.title || '';
+  $('f-notes').value = r.notes || '';
+  $('f-cat').value = r.category;
+  $('f-pri').value = r.priority;
+  $('f-status').value = r.status;
+  $('f-tags').value = (r.tags || []).join(', ');
+  openModal(true);
+}
+
+async function saveResource() {
+  let url = $('f-url').value.trim();
+  if (!url) { showToast('URL required'); return; }
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+  let title = $('f-title').value.trim();
+  if (!title) {
+    try { title = new URL(url).hostname.replace('www.', ''); } catch { title = url; }
+  }
+
+  const tags = $('f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const data = {
+    url, title,
+    notes: $('f-notes').value.trim(),
+    category: $('f-cat').value,
+    priority: $('f-pri').value,
+    status: $('f-status').value,
+    tags,
+    updatedAt: Date.now(),
+  };
+
+  try {
+    if (editingId) {
+      const existing = resources.find(r => r.id === editingId);
+      Object.assign(existing, data);
+      await dbPut(existing);
+    } else {
+      const newR = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        createdAt: Date.now(),
+        ...data,
+      };
+      resources.unshift(newR);
+      await dbPut(newR);
+    }
+    closeModal();
+    render();
+  } catch (e) { showToast('Save failed'); }
+}
+
+$('add-btn').onclick = () => openModal(false);
+$('modal-close').onclick = closeModal;
+$('modal-cancel').onclick = closeModal;
+$('modal-save').onclick = saveResource;
+$('modal-bg').onclick = (e) => { if (e.target === $('modal-bg')) closeModal(); };
+$('search').oninput = (e) => { searchQuery = e.target.value; render(); };
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('install-dismissed')) {
+    $('install-banner').style.display = 'flex';
+  }
+});
+$('install-btn').onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  $('install-banner').style.display = 'none';
+};
+$('install-dismiss').onclick = () => {
+  $('install-banner').style.display = 'none';
+  localStorage.setItem('install-dismissed', '1');
+};
+
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'ai-resources-v2';
+    self.addEventListener('install', (e) => { self.skipWaiting(); });
+    self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+    self.addEventListener('fetch', (e) => {
+      if (e.request.method !== 'GET') return;
+      e.respondWith(
+        caches.open(CACHE).then(async (cache) => {
+          const cached = await cache.match(e.request);
+          const fetchPromise = fetch(e.request).then((res) => {
+            if (res && res.status === 200 && res.type === 'basic') {
+              cache.put(e.request, res.clone());
+            }
+            return res;
+          }).catch(() => cached);
+          return cached || fetchPromise;
+        })
+      );
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+(async () => {
+  try { resources = await dbGetAll(); } catch (e) { showToast('Could not load data'); }
+  render();
+})();
+</script>
+</body>
+</html>
